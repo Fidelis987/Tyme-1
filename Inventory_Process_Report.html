@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Data Processing - Process Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .overview {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        
+        .overview h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .overview-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .overview-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .step h3 {
+            color: #333;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .step p {
+            margin-top: 10px;
+            color: #666;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .data-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            border: 1px solid #ddd;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .summary-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .summary-list {
+            list-style: none;
+            columns: 2;
+            gap: 20px;
+        }
+        
+        .summary-list li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .summary-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        
+        .device-type {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+        
+        .device-type.dell-pro {
+            background: #667eea;
+        }
+        
+        .device-type.dell-lat {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Inventory Data Processing</h1>
+            <p>Processing Rayda Waybill Data into Excel Inventory System</p>
+        </header>
+        
+        <div class="content">
+            <!-- Overview Section -->
+            <div class="overview">
+                <h2>📊 Project Overview</h2>
+                <div class="overview-grid">
+                    <div class="overview-item">
+                        <strong>Source:</strong>
+                        Rayda Delivery Waybill
+                    </div>
+                    <div class="overview-item">
+                        <strong>Total Items:</strong>
+                        60 Laptops
+                    </div>
+                    <div class="overview-item">
+                        <strong>Date:</strong>
+                        May 10, 2026
+                    </div>
+                    <div class="overview-item">
+                        <strong>Status:</strong>
+                        ✓ Complete
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">24</div>
+                    <div class="stat-label">Dell Pro 14 Units</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">36</div>
+                    <div class="stat-label">Dell Latitude 5450</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">60</div>
+                    <div class="stat-label">Total Entries</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">11</div>
+                    <div class="stat-label">Data Columns</div>
+                </div>
+            </div>
+            
+            <!-- Process Steps Section -->
+            <div class="section">
+                <h2>🔄 Process Steps</h2>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <h3>Data Extraction from Waybill</h3>
+                    <p>Extracted 60 laptop entries from the Rayda delivery waybill with the following breakdown:</p>
+                    <ul style="margin-left: 40px; margin-top: 10px;">
+                        <li><span class="device-type dell-pro">DELL Pro 14</span> – 24 units (Ultra 5, 16GB RAM, 512GB SSD)</li>
+                        <li><span class="device-type dell-lat">DELL Latitude 5450</span> – 36 units (Ultra 5, 16GB RAM, 512GB SSD)</li>
+                    </ul>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <h3>Template Loading & Inspection</h3>
+                    <p>Loaded the Excel inventory template and verified its structure:</p>
+                    <table>
+                        <tr>
+                            <th>Column</th>
+                            <th>Field Name</th>
+                            <th>Type</th>
+                        </tr>
+                        <tr>
+                            <td>A</td>
+                            <td>S/N</td>
+                            <td>Sequential Number</td>
+                        </tr>
+                        <tr>
+                            <td>B</td>
+                            <td>Status</td>
+                            <td>Text</td>
+                        </tr>
+                        <tr>
+                            <td>C</td>
+                            <td>Description</td>
+                            <td>Device Model Details</td>
+                        </tr>
+                        <tr>
+                            <td>D</td>
+                            <td>Brand</td>
+                            <td>Text (e.g., "Laptop")</td>
+                        </tr>
+                        <tr>
+                            <td>E</td>
+                            <td>Model</td>
+                            <td>Text</td>
+                        </tr>
+                        <tr>
+                            <td>F</td>
+                            <td>Serial No.</td>
+                            <td>Unique Code</td>
+                        </tr>
+                        <tr>
+                            <td>G</td>
+                            <td>Unique Identifier</td>
+                            <td>Concatenated (Description + Serial)</td>
+                        </tr>
+                        <tr>
+                            <td>H</td>
+                            <td>Location</td>
+                            <td>Text</td>
+                        </tr>
+                        <tr>
+                            <td>I</td>
+                            <td>Supplier</td>
+                            <td>Text</td>
+                        </tr>
+                        <tr>
+                            <td>J</td>
+                            <td>Purchase Date</td>
+                            <td>Date</td>
+                        </tr>
+                        <tr>
+                            <td>K</td>
+                            <td>Warranty Period</td>
+                            <td>Text (Optional)</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <h3>Data Population</h3>
+                    <p>Populated the template with 60 new inventory entries, assigning:</p>
+                    <ul style="margin-left: 40px; margin-top: 10px;">
+                        <li>✓ Sequential S/N (1-60)</li>
+                        <li>✓ Status: "In-service"</li>
+                        <li>✓ Device descriptions and specifications</li>
+                        <li>✓ Serial numbers from waybill</li>
+                        <li>✓ Location: "Assigned"</li>
+                        <li>✓ Supplier: "Rayda"</li>
+                    </ul>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">4</span>
+                    <h3>Purchase Date Assignment</h3>
+                    <p>Set the purchase date to <strong>27/04/2026</strong> (April 27, 2026) for all 60 entries, matching the waybill delivery date.</p>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">5</span>
+                    <h3>Cleanup & Sample Row Removal</h3>
+                    <p>Removed template sample rows to maintain data integrity. The worksheet now contains only the actual inventory data.</p>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">6</span>
+                    <h3>Unique Identifier Creation</h3>
+                    <p>Generated unique identifiers by concatenating Description and Serial Number:</p>
+                    <p style="margin-top: 10px; font-style: italic;">Format: <code>[Description]-[Serial No.]</code></p>
+                    <div class="data-grid" style="margin-top: 10px;">
+                        <div class="data-item">DELL 14 Pro Ultra 5 16GB/512Gb-6WT3MD4</div>
+                        <div class="data-item">DELL 14 Pro Ultra 5 16GB/512Gb-3CP7GG4</div>
+                        <div class="data-item">Dell Latitude 5450 Ultra 5 16GB/512 GB-1094ZZ64</div>
+                        <div class="data-item">Dell Latitude 5450 Ultra 5 16GB/512 GB-HLS4Z64</div>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">7</span>
+                    <h3>Formatting & Display Optimization</h3>
+                    <p>Applied auto-fit formatting to ensure all data is fully visible:</p>
+                    <ul style="margin-left: 40px; margin-top: 10px;">
+                        <li>✓ Columns auto-sized based on content</li>
+                        <li>✓ Row heights optimized for readability</li>
+                        <li>✓ Maximum column width: 50 characters</li>
+                    </ul>
+                </div>
+                
+                <div class="step">
+                    <span class="step-number">8</span>
+                    <h3>Verification & Final Save</h3>
+                    <p>Verified the final output and saved the workbook with all changes applied successfully.</p>
+                </div>
+            </div>
+            
+            <!-- Data Samples Section -->
+            <div class="section">
+                <h2>📦 Device Data Summary</h2>
+                
+                <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 15px;">
+                    <span class="device-type dell-pro">DELL Pro 14 Ultra 5</span> – 24 Units
+                </h3>
+                <p><strong>Specifications:</strong> Intel Core i5/i7, 16GB RAM, 512GB SSD</p>
+                <p><strong>Serial Numbers:</strong></p>
+                <div class="data-grid">
+                    <div class="data-item">6WT3MD4</div>
+                    <div class="data-item">3CP7GG4</div>
+                    <div class="data-item">5PJX7H4</div>
+                    <div class="data-item">BNJX7H4</div>
+                    <div class="data-item">5NJJ7H4</div>
+                    <div class="data-item">6MJX7H4</div>
+                    <div class="data-item">DNJX7H4</div>
+                    <div class="data-item">6LJX7H4</div>
+                    <div class="data-item">9LJX7H4</div>
+                    <div class="data-item">FLJX7H4</div>
+                    <div class="data-item">JMJX7H4</div>
+                    <div class="data-item">CNJX7H4</div>
+                    <div class="data-item">6HD7GG4</div>
+                    <div class="data-item">JWCQLD4</div>
+                    <div class="data-item">2BDQLD4</div>
+                    <div class="data-item">93FQGD4</div>
+                    <div class="data-item">51Q7GG4</div>
+                    <div class="data-item">CGK7GG4</div>
+                    <div class="data-item">6VP7GG4</div>
+                    <div class="data-item">49DQLD4</div>
+                    <div class="data-item">JTP7GG4</div>
+                    <div class="data-item">3XT3MD4</div>
+                    <div class="data-item">1XT3MD4</div>
+                    <div class="data-item">G2FQGD4</div>
+                </div>
+                
+                <h3 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">
+                    <span class="device-type dell-lat">DELL Latitude 5450 Ultra 5</span> – 36 Units
+                </h3>
+                <p><strong>Specifications:</strong> Intel Core i5, 16GB RAM, 512GB SSD</p>
+                <p><strong>Serial Numbers:</strong></p>
+                <div class="data-grid">
+                    <div class="data-item">1094ZZ64</div>
+                    <div class="data-item">HLS4Z64</div>
+                    <div class="data-item">3QN4Z64</div>
+                    <div class="data-item">5GF5Z64</div>
+                    <div class="data-item">43B5Z64</div>
+                    <div class="data-item">6CB5Z64</div>
+                    <div class="data-item">21G5Z64</div>
+                    <div class="data-item">FPF5Z64</div>
+                    <div class="data-item">4X9SZ64</div>
+                    <div class="data-item">273MY64</div>
+                    <div class="data-item">55B5Z64</div>
+                    <div class="data-item">6Y9SZ64</div>
+                    <div class="data-item">H694Z64</div>
+                    <div class="data-item">CBB5Z64</div>
+                    <div class="data-item">DXF5Z64</div>
+                    <div class="data-item">81B5Z64</div>
+                    <div class="data-item">4QF5Z64</div>
+                    <div class="data-item">52B5Z64</div>
+                    <div class="data-item">8LF5Z64</div>
+                    <div class="data-item">C9CSZ64</div>
+                    <div class="data-item">4GS4Z64</div>
+                    <div class="data-item">48H4Z64</div>
+                    <div class="data-item">28H4Z64</div>
+                    <div class="data-item">6FB5Z64</div>
+                    <div class="data-item">8QF5Z64</div>
+                    <div class="data-item">2FB5Z64</div>
+                    <div class="data-item">4KS4Z64</div>
+                    <div class="data-item">9BH4Z64</div>
+                    <div class="data-item">4HS4Z64</div>
+                    <div class="data-item">5LF5Z64</div>
+                    <div class="data-item">FHH4Z64</div>
+                    <div class="data-item">3NS4Z64</div>
+                    <div class="data-item">CGF5Z64</div>
+                    <div class="data-item">2BC5Z64</div>
+                    <div class="data-item">J9B5Z64</div>
+                    <div class="data-item">CNN4Z64</div>
+                </div>
+            </div>
+            
+            <!-- Summary Section -->
+            <div class="summary-box">
+                <h3>✓ Project Completion Summary</h3>
+                <ul class="summary-list">
+                    <li>Extracted data from Rayda waybill</li>
+                    <li>Loaded Excel inventory template</li>
+                    <li>Populated 60 equipment entries</li>
+                    <li>Set purchase date to 27/04/2026</li>
+                    <li>Removed sample/template rows</li>
+                    <li>Created unique identifiers</li>
+                    <li>Applied auto-fit formatting</li>
+                    <li>Verified final output</li>
+                    <li>Saved workbook successfully</li>
+                    <li>Generated documentation</li>
+                </ul>
+            </div>
+            
+            <!-- Highlight Box -->
+            <div class="highlight">
+                <strong>📄 Output File Location:</strong><br>
+                <code>C:\Users\FidelisAnyanwu\OneDrive - M-KOPA\Desktop\tyme 1\Book1212.xlsx</code>
+            </div>
+            
+            <!-- Final Stats -->
+            <div class="section">
+                <h2>📈 Final Statistics</h2>
+                <table>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Total Rows (including header)</td>
+                        <td>61 rows</td>
+                    </tr>
+                    <tr>
+                        <td>Data Rows</td>
+                        <td>60 rows</td>
+                    </tr>
+                    <tr>
+                        <td>Total Columns</td>
+                        <td>11 columns</td>
+                    </tr>
+                    <tr>
+                        <td>Status All Entries</td>
+                        <td>"In-service"</td>
+                    </tr>
+                    <tr>
+                        <td>Supplier All Entries</td>
+                        <td>"Rayda"</td>
+                    </tr>
+                    <tr>
+                        <td>Location All Entries</td>
+                        <td>"Assigned"</td>
+                    </tr>
+                    <tr>
+                        <td>Purchase Date</td>
+                        <td>27/04/2026</td>
+                    </tr>
+                    <tr>
+                        <td>Processing Date</td>
+                        <td>10/05/2026</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Generated: May 10, 2026 | Inventory Processing Report | All data successfully processed and verified ✓</p>
+        </footer>
+    </div>
+</body>
+</html>
